@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CACR 12 Testimony Bingo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e8e4d9;
+  }
+  .title-area { text-align: center; margin-bottom: 20px; }
+  h1 {
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #f5c542;
+    text-shadow: 0 2px 10px rgba(245,197,66,0.3);
+  }
+  .subtitle {
+    font-size: clamp(11px, 2vw, 14px);
+    color: #8a9bb5;
+    margin-top: 6px;
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+  #bingo-alert {
+    display: none;
+    background: linear-gradient(90deg, #f5c542, #e6a117);
+    color: #1a1a2e;
+    padding: 10px 30px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    max-width: 700px;
+    width: 100%;
+    border: 3px solid #f5c542;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .header-cell {
+    background: #f5c542;
+    color: #1a1a2e;
+    font-weight: 800;
+    font-size: clamp(18px, 4vw, 28px);
+    text-align: center;
+    padding: 8px 4px;
+    letter-spacing: 2px;
+    border-right: 2px solid #1a1a2e;
+  }
+  .header-cell:last-child { border-right: none; }
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 6px;
+    min-height: clamp(70px, 14vw, 100px);
+    font-size: clamp(10px, 1.6vw, 13px);
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
+    background: rgba(255,255,255,0.03);
+    color: #c4cdd8;
+    font-weight: 400;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .cell.marked {
+    background: rgba(245, 197, 66, 0.2);
+    color: #f5c542;
+    font-weight: 600;
+  }
+  .cell.free {
+    background: linear-gradient(135deg, #f5c542, #e6a117);
+    color: #1a1a2e;
+    font-weight: 800;
+    cursor: default;
+  }
+  .cell .x-mark {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 14px;
+    opacity: 0.7;
+  }
+  .border-right { border-right: 1px solid rgba(245,197,66,0.2); }
+  .border-bottom { border-bottom: 1px solid rgba(245,197,66,0.2); }
+  button {
+    margin-top: 20px;
+    padding: 10px 28px;
+    background: transparent;
+    border: 2px solid #f5c542;
+    color: #f5c542;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  button:hover {
+    background: #f5c542;
+    color: #1a1a2e;
+  }
+  .footer {
+    font-size: 11px;
+    color: #5a6a80;
+    margin-top: 14px;
+    font-style: italic;
+    text-align: center;
+    max-width: 500px;
+  }
+</style>
+</head>
+<body>
+
+<div class="title-area">
+  <h1>CACR 12 Testimony Bingo</h1>
+  <p class="subtitle">For entertainment only.</p>
+</div>
+
+<div id="bingo-alert">BINGO!</div>
+
+<div class="grid" id="grid"></div>
+
+<button onclick="newCard()">Shuffle New Card</button>
+
+<p class="footer">Click squares to mark them. Get five in a row for BINGO. "Shuffle" for a new arrangement.</p>
+
+<script>
+const PHRASES = [
+  '"Political stunt"',
+  '"Taxation is theft"',
+  '"Live Free or Die!"',
+  '"Do your job"',
+  '"NH Advantage"',
+  '"Tie the hands of future legislators"',
+  'Someone mentions they moved from MA',
+  '"Bumper sticker slogans"',
+  '"Don\'t be assholes" (added to form letter)',
+  'Free Staters mentioned',
+  '"Can you hear me?"',
+  'Corporate tax cuts for the wealthy',
+  '"Dark money"',
+  '"Wake up"',
+  '"Taxes are the price of civilization"',
+  '"Let the people decide"',
+  '"I\'ll keep this brief" (does not keep it brief)',
+  '"Grandstanding"',
+  '"Hogtie"',
+  'Compares NH to Mississippi, Alabama, or Florida',
+  'Someone quotes the NH Constitution',
+  'Someone mentions their grandchildren\'s future',
+  'References the Claremont decision',
+  '"Rising costs"',
+];
+
+const HEADERS = ["C","A","C","R","12"];
+let marked = new Set([12]);
+let grid = [];
+
+function shuffle(arr, seed) {
+  const a = [...arr];
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 16807 + 0) % 2147483647;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateCard(seed) {
+  const shuffled = shuffle(PHRASES, seed);
+  const g = [];
+  let idx = 0;
+  for (let i = 0; i < 25; i++) {
+    if (i === 12) { g.push("FREE SPACE"); }
+    else { g.push(shuffled[idx]); idx++; }
+  }
+  return g;
+}
+
+function checkBingo() {
+  const lines = [];
+  for (let r = 0; r < 5; r++) lines.push([0,1,2,3,4].map(c => r*5+c));
+  for (let c = 0; c < 5; c++) lines.push([0,1,2,3,4].map(r => r*5+c));
+  lines.push([0,6,12,18,24]);
+  lines.push([4,8,12,16,20]);
+  return lines.some(line => line.every(i => marked.has(i)));
+}
+
+function render() {
+  const el = document.getElementById('grid');
+  el.innerHTML = '';
+  HEADERS.forEach((h, i) => {
+    const d = document.createElement('div');
+    d.className = 'header-cell';
+    if (i < 4) d.style.borderRight = '2px solid #1a1a2e';
+    else d.style.borderRight = 'none';
+    d.textContent = h;
+    el.appendChild(d);
+  });
+  grid.forEach((phrase, i) => {
+    const d = document.createElement('div');
+    const row = Math.floor(i / 5);
+    const col = i % 5;
+    let cls = 'cell';
+    if (i === 12) cls += ' free';
+    else if (marked.has(i)) cls += ' marked';
+    if (col < 4) cls += ' border-right';
+    if (row < 4) cls += ' border-bottom';
+    d.className = cls;
+    if (marked.has(i) && i !== 12) {
+      d.innerHTML = '<span class="x-mark">✕</span>' + phrase;
+    } else {
+      d.textContent = phrase;
+    }
+    if (i !== 12) {
+      d.addEventListener('click', () => {
+        if (marked.has(i)) marked.delete(i); else marked.add(i);
+        document.getElementById('bingo-alert').style.display = checkBingo() ? 'block' : 'none';
+        render();
+      });
+    }
+    el.appendChild(d);
+  });
+}
+
+function newCard() {
+  const seed = Math.floor(Math.random() * 100000) + 1;
+  grid = generateCard(seed);
+  marked = new Set([12]);
+  document.getElementById('bingo-alert').style.display = 'none';
+  render();
+}
+
+grid = generateCard(42);
+render();
+</script>
+
+</body>
+</html>
