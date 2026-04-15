@@ -157,12 +157,12 @@ const PHRASES = [
   '"Political stunt"',
   '"Taxation is theft"',
   '"Live Free or Die!"',
-  '"Do your job"',
+  '"Constitutional Republic"',
   '"NH Advantage"',
   '"Tie the hands of future legislators"',
   'Someone mentions they moved from MA',
   '"Bumper sticker slogans"',
-  '"Don\'t be assholes" (added to form letter)',
+  'Someone swears (added to form letter)',
   'Free Staters mentioned',
   '"Can you hear me?"',
   'Corporate tax cuts for the wealthy',
@@ -200,7 +200,7 @@ function generateCard(seed) {
   const g = [];
   let idx = 0;
   for (let i = 0; i < 25; i++) {
-    if (i === 12) { g.push("FREE SPACE"); }
+    if (i === 12) { g.push("Not Now, Not Ever"); }
     else { g.push(shuffled[idx]); idx++; }
   }
   return g;
